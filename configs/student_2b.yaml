@@ -1,0 +1,32 @@
+dim: 2048
+num_layers: 28
+num_heads: 16
+num_kv_heads_NOTE: NOT a real LMModel kwarg today -- see PROGRESS.md GQA blocker
+num_kv_heads: 8
+head_dim: 128
+# hidden_scale=6 (not temporal_dim_feedforward=12288) is what actually reaches
+# the plain StreamingTransformer path: LMModel only routes
+# temporal_dim_feedforward through TemporalProjectedTransformer, which also
+# requires temporal_inner_dim (unset here) -- on the plain path dim_feedforward
+# is always int(hidden_scale * dim). 2048*6=12288, matches the intended FFN
+# width exactly. Found and worked around at the call site in
+# src/distill_production.py before being fixed here -- see PROGRESS.md
+# 2026-08-11 "Production path wired" entry for the full account.
+hidden_scale: 6
+temporal_dim_feedforward: 12288  # unused on this path, kept for documentation only
+positional_embedding: rope
+max_period: 20000
+norm: rms_norm_f32
+gating: silu
+context: 3000
+text_card: 32000
+card: 2048
+n_q: 16
+dep_q: 8
+depformer_dim: 1024
+depformer_num_heads: 16
+depformer_num_layers: 6
+depformer_multi_linear: true
+depformer_weights_per_step: true
+depformer_pos_emb: none
+existing_text_padding_id: 3
